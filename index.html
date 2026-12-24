@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>daily view · base</title>
+  <style>
+    :root {
+      --bg: #f4f2ec;
+      --paper: #fbfaf7;
+      --surface: #ffffff;
+      --ink: #1b1b18;
+      --sub: #67655e;
+      --line: #e2dfd5;
+      --accent: #2c473a;
+      --accent-soft: #eef3f0;
+      --star: #b7791f;
+      --star-soft: #fdf6e7;
+      --danger: #9e3838;
+      --danger-soft: #fdf0f0;
+      --shadow: 0 10px 30px rgba(27, 27, 24, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: radial-gradient(circle at top, #f8f6f1 0%, var(--bg) 65%);
+      color: var(--ink);
+      line-height: 1.55;
+      padding: 36px 20px 80px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+
+    #siteTitle {
+      font-size: clamp(1.6rem, 3vw, 2.05rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      font-size: 0.94rem;
+      color: var(--sub);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-pill {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .admin-pill.active {
+      display: inline-flex;
+    }
+
+    .admin-pill button {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: none;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+
+    .status-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .status-banner.visible {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-banner.error {
+      background: var(--danger-soft);
+      border-color: #e5bcbc;
+      color: var(--danger);
+    }
+
+    .status-banner.info {
+      background: var(--accent-soft);
+      border-color: #c8dcd1;
+      color: var(--accent);
+    }
+
+    .status-banner button {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .daily-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+
+    .daily-meta {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .daily-quote {
+      font-size: 0.96rem;
+      font-weight: 500;
+    }
+
+    #editDailyBtn {
+      display: none;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #editDailyBtn.visible {
+      display: inline-block;
+    }
+
+    .composer {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .composer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .composer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .span-full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--sub);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="file"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 0.9rem;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    input::placeholder {
+      color: #a6a39a;
+      font-size: 0.82rem;
+    }
+
+    .composer-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .status-note {
+      font-size: 0.78rem;
+      color: var(--sub);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-fav {
+      background: var(--paper);
+      color: var(--sub);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-fav.active {
+      background: var(--star-soft);
+      color: var(--star);
+      border-color: #e6c58a;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .filter-chip {
+      background: var(--surface);
+      color: var(--sub);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .entry {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+    }
+
+    .entry-photo {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background: #ece9e0;
+      cursor: zoom-in;
+    }
+
+    .entry-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .entry-tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .entry-date {
+      font-size: 0.74rem;
+      color: var(--sub);
+    }
+
+    .entry-memo {
+      font-size: 0.92rem;
+      word-break: break-word;
+      margin-top: 2px;
+    }
+
+    .entry-actions {
+      margin-top: auto;
+      padding-top: 10px;
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 56px 20px;
+      background: var(--paper);
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+      color: var(--sub);
+      font-size: 0.92rem;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 18, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+    }
+
+    .modal-box h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .modal-field {
+      margin-bottom: 12px;
+    }
+
+    .modal-helper {
+      font-size: 0.78rem;
+      color: var(--sub);
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .lightbox-img {
+      max-width: 92vw;
+      max-height: 86vh;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      object-fit: contain;
+      background: #141412;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top-header">
+      <div>
+        <h1 id="siteTitle">daily view</h1>
+        <p class="subtitle">책상안에 갇혀있던 우리들의 작은 생각에 대하여</p>
+      </div>
+      <div class="header-controls">
+        <button type="button" class="btn-ghost" id="openAdminLoginBtn">관리자 로그인</button>
+        <div id="adminBadge" class="admin-pill">
+          <span>관리자 모드</span>
+          <button type="button" id="logoutAdminBtn">로그아웃</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
+      <span id="statusBannerText"></span>
+      <button type="button" id="closeStatusBannerBtn" aria-label="알림 닫기">✕</button>
+    </div>
+
+    <section class="daily-card" aria-label="오늘의 한마디">
+      <div>
+        <span class="daily-meta" id="dailyDateLabel">오늘의 한마디</span>
+        <p class="daily-quote" id="dailyNoteText"></p>
+      </div>
+      <button type="button" id="editDailyBtn">한마디 수정</button>
+    </section>
+
+    <section class="composer">
+      <form id="shotForm">
+        <div class="composer-grid">
+          <div>
+            <label for="photoInput">사진 한 장</label>
+            <input type="file" id="photoInput" accept="image/*" required />
+          </div>
+
+          <div>
+            <label for="topicSelect">주제</label>
+            <select id="topicSelect">
+              <option value="오늘 본 하늘">오늘 본 하늘</option>
+              <option value="책상 위 풍경">책상 위 풍경</option>
+              <option value="동네 골목 모서리">동네 골목 모서리</option>
+              <option value="custom">직접 입력...</option>
+            </select>
+          </div>
+
+          <div id="customTopicWrap" class="span-full" style="display: none;">
+            <label for="customTopicInput">직접 입력할 주제</label>
+            <input type="text" id="customTopicInput" placeholder="예: 비 오는 창밖" />
+          </div>
+
+          <div class="span-full">
+            <label for="memoInput">짧은 위치·시간 메모</label>
+            <input
+              type="text"
+              id="memoInput"
+              placeholder="얼굴이 선명하게 나온 사진, 집 앞이나 학교·직장 위치, 실명이나 연락처 같은 개인정보가 메모나 사진에 들어가지 않도록 하세요"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="composer-footer">
+          <span class="status-note" id="modeHint">서버 미연결 상태: API_BASE_URL을 설정하면 서버 인증 및 공유 데이터와 연동됩니다.</span>
+          <button type="submit" class="btn-primary" id="submitShotBtn">한 컷 올리기</button>
+        </div>
+      </form>
+    </section>
+
+    <div class="filter-bar" id="filters"></div>
+    <main class="gallery" id="board"></main>
+  </div>
+
+  <!-- 관리자 로그인 모달 -->
+  <div class="overlay" id="adminLoginOverlay" aria-hidden="true">
+    <div class="modal-box">
+      <h2>관리자 로그인</h2>
+      <p class="modal-helper">서버의 관리자 인증(/api/admin/login)을 통해 세션을 확인합니다.</p>
+      <form id="adminLoginForm">
+        <div class="modal-field">
+          <label for="adminPasscodeInput">관리자 비밀번호</label>
+          <input
+            type="password"
+            id="adminPasscodeInput"
+            autocomplete="current-password"
+            placeholder="비밀번호를 입력하세요"
+            required
+          />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="cancelAdminLoginBtn">취소</button>
+          <button type="submit" class="btn-primary" id="submitAdminLoginBtn">로그인</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 내 게시물 수정 모달 -->
+  <div class="overlay" id="editOverlay" aria-hidden="true">
+    <div class="modal-box">
+      <h2>한 컷 수정</h2>
+      <form id="editForm">
+        <div class="modal-field">
+          <label for="editTopicSelect">주제</label>
+          <select id="editTopicSelect">
+            <option value="오늘 본 하늘">오늘 본 하늘</option>
+            <option value="책상 위 풍경">책상 위 풍경</option>
+            <option value="동네 골목 모서리">동네 골목 모서리</option>
+            <option value="custom">직접 입력...</option>
+          </select>
+        </div>
+        <div class="modal-field" id="editCustomTopicWrap" style="display: none;">
+          <label for="editCustomTopicInput">직접 입력할 주제</label>
+          <input type="text" id="editCustomTopicInput" placeholder="예: 비 오는 창밖" />
+        </div>
+        <div class="modal-field">
+          <label for="editMemoInput">짧은 위치·시간 메모</label>
+          <input type="text" id="editMemoInput" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="cancelEditBtn">취소</button>
+          <button type="submit" class="btn-primary" id="saveEditBtn">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="overlay" id="lightboxOverlay" aria-hidden="true">
+    <img class="lightbox-img" id="lightboxImg" alt="확대된 사진" />
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. 데이터 설정 및 기본 데이터(SEED DATA)
+       ========================================================================= */
+    const API_BASE_URL = "";
+
+    const STORAGE_KEY = "one_cut_board_base_v1";
+    const SEED_INITIALIZED_KEY = "one_cut_seed_init_v1";
+    const DAILY_NOTE_KEY = "one_cut_daily_note_base_v1";
+    const AUTHOR_KEY = "one_cut_author_id_v1";
+    const ADMIN_SESSION_KEY = "one_cut_admin_token_v1";
+
+    const FAVORITE_FILTER = "즐겨찾기";
+    const PRESET_TOPICS = ["오늘 본 하늘", "책상 위 풍경", "동네 골목 모서리"];
+
+    const DEFAULT_DAILY_NOTES = [
+      "잠깐 멈춰서 고개를 들면, 지나치던 풍경이 다른 얼굴로 보입니다.",
+      "길게 설명하지 않아도, 한 장의 사진과 짧은 메모면 그날의 공기가 남습니다.",
+      "오늘 가장 먼저 눈길이 머물렀던 모서리나 빛을 한 컷 남겨보세요.",
+      "평범한 자리의 작은 변화가 쌓여 우리만의 기록판이 됩니다."
+    ];
+
+    function makePlaceholderPhoto(bgHex, fgHex, label) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+        <rect width="800" height="600" fill="${bgHex}" />
+        <circle cx="640" cy="140" r="64" fill="${fgHex}" opacity="0.16" />
+        <rect x="80" y="430" width="640" height="6" rx="3" fill="${fgHex}" opacity="0.22" />
+        <text x="80" y="395" font-family="sans-serif" font-size="36" font-weight="700" fill="${fgHex}">${label}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const SEED_SHOTS = [
+      {
+        id: "seed-1",
+        authorId: "seed_author",
+        image: makePlaceholderPhoto("#e6efe9", "#2c473a", "오늘 본 하늘 · 오후 빛"),
+        topic: "오늘 본 하늘",
+        memo: "창문 너머 구름 사이로 햇살이 비치던 오후 3시쯤",
+        createdAt: "예시 · 오후 3:00",
+        favorite: true
+      },
+      {
+        id: "seed-2",
+        authorId: "seed_author",
+        image: makePlaceholderPhoto("#f3ede0", "#5c4b2e", "책상 위 풍경 · 노트와 펜"),
+        topic: "책상 위 풍경",
+        memo: "생각을 정리하다 잠깐 멈춘 저녁 시간",
+        createdAt: "예시 · 오후 7:20",
+        favorite: false
+      },
+      {
+        id: "seed-3",
+        authorId: "seed_author",
+        image: makePlaceholderPhoto("#e7eaef", "#2d3a4b", "동네 골목 모서리 · 담벼락"),
+        topic: "동네 골목 모서리",
+        memo: "산책하다 마주친 조용한 모퉁이",
+        createdAt: "예시 · 오전 10:15",
+        favorite: false
+      }
+    ];
+
+    /* =========================================================================
+       2. 상태 및 DOM 참조
+       ========================================================================= */
+    const authorId = getOrCreateAuthorId();
+    let adminToken = sessionStorage.getItem(ADMIN_SESSION_KEY) || "";
+    let shots = [];
+    let activeFilter = "전체";
+    let editingShotId = null;
+
+    const openAdminLoginBtn = document.getElementById("openAdminLoginBtn");
+    const adminBadge = document.getElementById("adminBadge");
+    const logoutAdminBtn = document.getElementById("logoutAdminBtn");
+
+    const statusBanner = document.getElementById("statusBanner");
+    const statusBannerText = document.getElementById("statusBannerText");
+    const closeStatusBannerBtn = document.getElementById("closeStatusBannerBtn");
+
+    const adminLoginOverlay = document.getElementById("adminLoginOverlay");
+    const adminLoginForm = document.getElementById("adminLoginForm");
+    const adminPasscodeInput = document.getElementById("adminPasscodeInput");
+    const cancelAdminLoginBtn = document.getElementById("cancelAdminLoginBtn");
+    const submitAdminLoginBtn = document.getElementById("submitAdminLoginBtn");
+
+    const dailyDateLabel = document.getElementById("dailyDateLabel");
+    const dailyNoteText = document.getElementById("dailyNoteText");
+    const editDailyBtn = document.getElementById("editDailyBtn");
+    const modeHint = document.getElementById("modeHint");
+    const form = document.getElementById("shotForm");
+    const photoInput = document.getElementById("photoInput");
+    const topicSelect = document.getElementById("topicSelect");
+    const customTopicWrap = document.getElementById("customTopicWrap");
+    const customTopicInput = document.getElementById("customTopicInput");
+    const memoInput = document.getElementById("memoInput");
+    const submitShotBtn = document.getElementById("submitShotBtn");
+    const filtersEl = document.getElementById("filters");
+    const boardEl = document.getElementById("board");
+
+    const editOverlay = document.getElementById("editOverlay");
+    const editForm = document.getElementById("editForm");
+    const editTopicSelect = document.getElementById("editTopicSelect");
+    const editCustomTopicWrap = document.getElementById("editCustomTopicWrap");
+    const editCustomTopicInput = document.getElementById("editCustomTopicInput");
+    const editMemoInput = document.getElementById("editMemoInput");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const saveEditBtn = document.getElementById("saveEditBtn");
+
+    const lightboxOverlay = document.getElementById("lightboxOverlay");
+    const lightboxImg = document.getElementById("lightboxImg");
+
+    /* =========================================================================
+       3. 데이터 계층 (로컬 스토리지 / REST API 스위치)
+       ========================================================================= */
+    function showBanner(message, type = "info") {
+      statusBannerText.textContent = message;
+      statusBanner.classList.remove("error", "info");
+      statusBanner.classList.add("visible", type);
+    }
+
+    function hideBanner() {
+      statusBanner.classList.remove("visible", "error", "info");
+      statusBannerText.textContent = "";
+    }
+
+    function getOrCreateAuthorId() {
+      let id = localStorage.getItem(AUTHOR_KEY);
+      if (!id) {
+        id = "user_" + crypto.randomUUID();
+        localStorage.setItem(AUTHOR_KEY, id);
+      }
+      return id;
+    }
+
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getDefaultDailyNote() {
+      const numeric = Number(getTodayKey().replaceAll("-", ""));
+      return DEFAULT_DAILY_NOTES[numeric % DEFAULT_DAILY_NOTES.length];
+    }
+
+    function authHeaders(extra = {}) {
+      const headers = {
+        "X-Author-Id": authorId,
+        ...extra
+      };
+      if (adminToken) {
+        headers["Authorization"] = `Bearer ${adminToken}`;
+      }
+      return headers;
+    }
+
+    function loadLocalShots() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw) || [];
+          return parsed.map((s) => ({ ...s, favorite: Boolean(s.favorite) }));
+        }
+        if (!localStorage.getItem(SEED_INITIALIZED_KEY)) {
+          localStorage.setItem(SEED_INITIALIZED_KEY, "1");
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_SHOTS));
+          return SEED_SHOTS.map((s) => ({ ...s }));
+        }
+        return [];
+      } catch {
+        return SEED_SHOTS.map((s) => ({ ...s }));
+      }
+    }
+
+    function saveLocalShots(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch {
+        showBanner("브라우저 저장 공간이 가득 찼습니다. 서버를 연결하거나 더 작은 사진을 올려주세요.", "error");
+      }
+    }
+
+    function updateModeHint() {
+      if (!API_BASE_URL) {
+        modeHint.textContent = "서버 미연결 상태: API_BASE_URL을 설정하면 서버 인증 및 공유 데이터와 연동됩니다.";
+      } else {
+        modeHint.textContent = `서버 연결됨: ${API_BASE_URL} (권한은 서버 API에서 검증됩니다)`;
+      }
+    }
+
+    async function apiFetchShots() {
+      updateModeHint();
+      if (!API_BASE_URL) {
+        return loadLocalShots();
+      }
+      const res = await fetch(`${API_BASE_URL}/api/shots`, {
+        headers: authHeaders()
+      });
+      if (!res.ok) throw new Error("목록 불러오기 실패");
+      const data = await res.json();
+      return (Array.isArray(data) ? data : []).map((s) => ({ ...s, favorite: Boolean(s.favorite) }));
+    }
+
+    async function apiCreateShot(payload) {
+      if (!API_BASE_URL) {
+        const next = [payload, ...shots];
+        saveLocalShots(next);
+        return next;
+      }
+      const res = await fetch(`${API_BASE_URL}/api/shots`, {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("등록에 실패했습니다.");
+      return await apiFetchShots();
+    }
+
+    async function apiUpdateShot(id, updates) {
+      if (!API_BASE_URL) {
+        const next = shots.map((item) => {
+          if (item.id !== id || item.authorId !== authorId) return item;
+          return { ...item, ...updates, updatedAt: formatNow() };
+        });
+        saveLocalShots(next);
+        return next;
+      }
+      const res = await fetch(`${API_BASE_URL}/api/shots/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(updates)
+      });
+      if (res.status === 401 || res.status === 403) {
+        throw new Error("수정 권한이 없습니다.");
+      }
+      if (!res.ok) throw new Error("수정에 실패했습니다.");
+      return await apiFetchShots();
+    }
+
+    async function apiToggleFavorite(id) {
+      const target = shots.find((s) => s.id === id);
+      if (!target) return shots;
+      const nextFav = !Boolean(target.favorite);
+
+      if (!API_BASE_URL) {
+        const next = shots.map((item) =>
+          item.id === id ? { ...item, favorite: nextFav } : item
+        );
+        saveLocalShots(next);
+        return next;
+      }
+
+      const res = await fetch(`${API_BASE_URL}/api/shots/${encodeURIComponent(id)}/favorite`, {
+        method: "PATCH",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ favorite: nextFav })
+      });
+      if (!res.ok) throw new Error("즐겨찾기 상태 변경에 실패했습니다.");
+      return await apiFetchShots();
+    }
+
+    async function apiDeleteShot(id) {
+      if (!API_BASE_URL) {
+        const next = shots.filter((item) => {
+          if (item.id !== id) return true;
+          return item.authorId !== authorId;
+        });
+        saveLocalShots(next);
+        return next;
+      }
+
+      const res = await fetch(`${API_BASE_URL}/api/shots/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: authHeaders()
+      });
+
+      if (res.status === 401) {
+        handleSessionExpired("관리자 세션이 만료되었거나 인증이 필요합니다.");
+        throw new Error("인증이 필요합니다. 다시 로그인해 주세요.");
+      }
+      if (res.status === 403) {
+        throw new Error("삭제 권한이 없습니다.");
+      }
+      if (!res.ok) throw new Error("삭제에 실패했습니다.");
+
+      return await apiFetchShots();
+    }
+
+    /* =========================================================================
+       4. 오늘의 한마디 & 서버 기반 관리자 인증
+       ========================================================================= */
+    async function loadDailyNote() {
+      const todayKey = getTodayKey();
+      dailyDateLabel.textContent = `오늘의 한마디 · ${todayKey}`;
+
+      if (API_BASE_URL) {
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/daily-note`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.message) {
+              dailyNoteText.textContent = data.message;
+              return;
+            }
+          }
+        } catch {}
+      }
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(DAILY_NOTE_KEY));
+        if (saved && saved.date === todayKey && saved.message) {
+          dailyNoteText.textContent = saved.message;
+          return;
+        }
+      } catch {}
+
+      dailyNoteText.textContent = getDefaultDailyNote();
+    }
+
+    async function saveDailyNote(message) {
+      const todayKey = getTodayKey();
+
+      if (!API_BASE_URL) {
+        throw new Error("서버 주소(API_BASE_URL)가 연결되지 않아 오늘의 한마디를 수정할 수 없습니다.");
+      }
+      if (!isAdmin()) {
+        throw new Error("관리자 로그인이 필요합니다.");
+      }
+
+      const res = await fetch(`${API_BASE_URL}/api/daily-note`, {
+        method: "PUT",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ date: todayKey, message })
+      });
+
+      if (res.status === 401 || res.status === 403) {
+        handleSessionExpired("관리자 인증이 유효하지 않습니다. 다시 로그인해 주세요.");
+        throw new Error("관리자 권한이 확인되지 않았습니다.");
+      }
+      if (!res.ok) {
+        throw new Error("서버에서 오늘의 한마디 수정을 거절했습니다.");
+      }
+
+      const updated = await res.json().catch(() => ({ message }));
+      dailyNoteText.textContent = updated.message || message;
+      localStorage.setItem(DAILY_NOTE_KEY, JSON.stringify({ date: todayKey, message: dailyNoteText.textContent }));
+      showBanner("오늘의 한마디가 저장되었습니다.", "info");
+    }
+
+    function isAdmin() {
+      return Boolean(API_BASE_URL && adminToken);
+    }
+
+    function clearAdminToken() {
+      adminToken = "";
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    }
+
+    function handleSessionExpired(notice) {
+      clearAdminToken();
+      syncAdminUI();
+      if (notice) showBanner(notice, "error");
+    }
+
+    function syncAdminUI() {
+      const active = isAdmin();
+      adminBadge.classList.toggle("active", active);
+      openAdminLoginBtn.style.display = active ? "none" : "inline-block";
+      editDailyBtn.classList.toggle("visible", active);
+      renderBoard();
+    }
+
+    function openAdminLoginModal() {
+      if (!API_BASE_URL) {
+        showBanner("API_BASE_URL이 비어 있습니다. 서버 주소를 연결한 뒤 관리자 로그인을 이용해 주세요.", "error");
+        return;
+      }
+      adminPasscodeInput.value = "";
+      adminLoginOverlay.classList.add("open");
+      adminLoginOverlay.setAttribute("aria-hidden", "false");
+      adminPasscodeInput.focus();
+    }
+
+    function closeAdminLoginModal() {
+      adminPasscodeInput.value = "";
+      adminLoginOverlay.classList.remove("open");
+      adminLoginOverlay.setAttribute("aria-hidden", "true");
+    }
+
+    async function submitAdminLogin(passcode) {
+      const res = await fetch(`${API_BASE_URL}/api/admin/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passcode })
+      });
+
+      if (!res.ok) {
+        let message = "비밀번호가 올바르지 않거나 인증에 실패했습니다.";
+        try {
+          const errBody = await res.json();
+          if (errBody && errBody.error) message = errBody.error;
+        } catch {}
+        throw new Error(message);
+      }
+
+      const data = await res.json();
+      if (!data || typeof data.token !== "string" || !data.token.trim()) {
+        throw new Error("서버로부터 유효한 인증 토큰을 받지 못했습니다.");
+      }
+
+      adminToken = data.token.trim();
+      sessionStorage.setItem(ADMIN_SESSION_KEY, adminToken);
+      syncAdminUI();
+      showBanner("관리자 모드로 로그인되었습니다.", "info");
+    }
+
+    async function verifyExistingTokenOnLoad() {
+      if (!API_BASE_URL || !adminToken) {
+        clearAdminToken();
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/admin/session`, {
+          headers: { "Authorization": `Bearer ${adminToken}` }
+        });
+        if (!res.ok) {
+          clearAdminToken();
+        }
+      } catch {
+        // 네트워크 일시 오류 시 쓰기 요청 시점에 서버가 재검증함
+      }
+    }
+
+    async function logoutAdmin() {
+      if (API_BASE_URL && adminToken) {
+        try {
+          await fetch(`${API_BASE_URL}/api/admin/logout`, {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${adminToken}` }
+          });
+        } catch {}
+      }
+      clearAdminToken();
+      syncAdminUI();
+      showBanner("관리자 모드에서 로그아웃했습니다.", "info");
+    }
+
+    /* =========================================================================
+       5. 유틸리티 및 렌더링
+       ========================================================================= */
+    function compressImage(file, maxWidth = 1000, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function formatNow() {
+      const now = new Date();
+      return now.toLocaleString("ko-KR", {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function syncEditTopicInput() {
+      editCustomTopicWrap.style.display = editTopicSelect.value === "custom" ? "block" : "none";
+      if (editTopicSelect.value === "custom") editCustomTopicInput.focus();
+    }
+
+    function openEditModal(shot) {
+      editingShotId = shot.id;
+      if (PRESET_TOPICS.includes(shot.topic)) {
+        editTopicSelect.value = shot.topic;
+        editCustomTopicWrap.style.display = "none";
+        editCustomTopicInput.value = "";
+      } else {
+        editTopicSelect.value = "custom";
+        editCustomTopicWrap.style.display = "block";
+        editCustomTopicInput.value = shot.topic || "";
+      }
+      editMemoInput.value = shot.memo;
+      editOverlay.classList.add("open");
+      editOverlay.setAttribute("aria-hidden", "false");
+      editMemoInput.focus();
+    }
+
+    function closeEditModal() {
+      editingShotId = null;
+      editOverlay.classList.remove("open");
+      editOverlay.setAttribute("aria-hidden", "true");
+    }
+
+    function renderFilters() {
+      const topics = ["전체", FAVORITE_FILTER, ...new Set(shots.map((s) => s.topic))];
+      if (!topics.includes(activeFilter)) activeFilter = "전체";
+
+      const favCount = shots.filter((s) => s.favorite).length;
+
+      filtersEl.innerHTML = "";
+      topics.forEach((topic) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `filter-chip ${topic === activeFilter ? "active" : ""}`;
+        btn.textContent = topic === FAVORITE_FILTER
+          ? `★ ${FAVORITE_FILTER} (${favCount})`
+          : topic;
+        btn.addEventListener("click", () => {
+          activeFilter = topic;
+          renderFilters();
+          renderBoard();
+        });
+        filtersEl.appendChild(btn);
+      });
+    }
+
+    function renderBoard() {
+      const filtered = activeFilter === "전체"
+        ? shots
+        : activeFilter === FAVORITE_FILTER
+          ? shots.filter((s) => Boolean(s.favorite))
+          : shots.filter((s) => s.topic === activeFilter);
+
+      boardEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const emptyMsg = activeFilter === FAVORITE_FILTER
+          ? "즐겨찾기한 한 컷이 아직 없어요. 카드의 ☆ 버튼을 눌러 담아보세요."
+          : "아직 올라온 한 컷이 없어요. 첫 장면을 남겨보세요.";
+        boardEl.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
+        return;
+      }
+
+      filtered.forEach((shot) => {
+        const isFav = Boolean(shot.favorite);
+        const isOwner = shot.authorId === authorId;
+        const canEdit = isOwner;
+        const canDelete = isOwner || isAdmin();
+
+        const card = document.createElement("article");
+        card.className = "entry";
+
+        const img = document.createElement("img");
+        img.className = "entry-photo";
+        img.src = shot.image;
+        img.alt = `${shot.topic} - ${shot.memo}`;
+        img.addEventListener("click", () => {
+          lightboxImg.src = shot.image;
+          lightboxOverlay.classList.add("open");
+          lightboxOverlay.setAttribute("aria-hidden", "false");
+        });
+
+        const body = document.createElement("div");
+        body.className = "entry-body";
+
+        const head = document.createElement("div");
+        head.className = "entry-head";
+
+        const tag = document.createElement("span");
+        tag.className = "entry-tag";
+        tag.textContent = shot.topic;
+
+        const date = document.createElement("span");
+        date.className = "entry-date";
+        date.textContent = shot.updatedAt ? `${shot.createdAt} · 수정됨` : shot.createdAt;
+
+        head.append(tag, date);
+
+        const memo = document.createElement("p");
+        memo.className = "entry-memo";
+        memo.textContent = shot.memo;
+
+        body.append(head, memo);
+
+        const actions = document.createElement("div");
+        actions.className = "entry-actions";
+
+        const favBtn = document.createElement("button");
+        favBtn.type = "button";
+        favBtn.className = `btn-fav ${isFav ? "active" : ""}`;
+        favBtn.textContent = isFav ? "★ 즐겨찾기" : "☆ 즐겨찾기";
+        favBtn.setAttribute("aria-pressed", String(isFav));
+        favBtn.addEventListener("click", async () => {
+          try {
+            shots = await apiToggleFavorite(shot.id);
+            renderFilters();
+            renderBoard();
+          } catch (err) {
+            showBanner(err.message || "즐겨찾기 처리 중 오류가 발생했습니다.", "error");
+          }
+        });
+        actions.appendChild(favBtn);
+
+        if (canEdit) {
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn-ghost";
+          editBtn.textContent = "수정";
+          editBtn.addEventListener("click", () => openEditModal(shot));
+          actions.appendChild(editBtn);
+        }
+
+        if (canDelete) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-danger";
+          delBtn.textContent = isAdmin() && !isOwner ? "관리자 삭제" : "삭제";
+          delBtn.addEventListener("click", async () => {
+            if (!confirm("이 한 컷을 삭제할까요?")) return;
+            try {
+              shots = await apiDeleteShot(shot.id);
+              renderFilters();
+              renderBoard();
+              showBanner("한 컷을 삭제했습니다.", "info");
+            } catch (err) {
+              showBanner(err.message || "삭제에 실패했습니다.", "error");
+            }
+          });
+          actions.appendChild(delBtn);
+        }
+
+        body.appendChild(actions);
+
+        card.append(img, body);
+        boardEl.appendChild(card);
+      });
+    }
+
+    /* =========================================================================
+       6. 이벤트 바인딩 및 초기화
+       ========================================================================= */
+    closeStatusBannerBtn.addEventListener("click", hideBanner);
+
+    openAdminLoginBtn.addEventListener("click", openAdminLoginModal);
+    cancelAdminLoginBtn.addEventListener("click", closeAdminLoginModal);
+    adminLoginOverlay.addEventListener("click", (e) => {
+      if (e.target === adminLoginOverlay) closeAdminLoginModal();
+    });
+
+    adminLoginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const passcode = adminPasscodeInput.value;
+      if (!passcode) return;
+
+      submitAdminLoginBtn.disabled = true;
+      try {
+        await submitAdminLogin(passcode);
+        closeAdminLoginModal();
+      } catch (err) {
+        showBanner(err.message || "관리자 로그인에 실패했습니다.", "error");
+      } finally {
+        submitAdminLoginBtn.disabled = false;
+      }
+    });
+
+    logoutAdminBtn.addEventListener("click", logoutAdmin);
+
+    editDailyBtn.addEventListener("click", async () => {
+      if (!isAdmin()) return;
+      const next = prompt("오늘의 한마디를 입력하세요.", dailyNoteText.textContent);
+      if (next === null) return;
+      const trimmed = next.trim();
+      if (!trimmed) return;
+      try {
+        await saveDailyNote(trimmed);
+      } catch (err) {
+        showBanner(err.message || "저장 중 오류가 발생했습니다.", "error");
+      }
+    });
+
+    topicSelect.addEventListener("change", () => {
+      customTopicWrap.style.display = topicSelect.value === "custom" ? "block" : "none";
+      if (topicSelect.value === "custom") customTopicInput.focus();
+    });
+
+    editTopicSelect.addEventListener("change", syncEditTopicInput);
+
+    cancelEditBtn.addEventListener("click", closeEditModal);
+    editOverlay.addEventListener("click", (e) => {
+      if (e.target === editOverlay) closeEditModal();
+    });
+
+    editForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!editingShotId) return;
+      const nextTopic = editTopicSelect.value === "custom"
+        ? (editCustomTopicInput.value.trim() || "기타")
+        : editTopicSelect.value;
+      const nextMemo = editMemoInput.value.trim();
+      if (!nextMemo) return;
+
+      saveEditBtn.disabled = true;
+      try {
+        shots = await apiUpdateShot(editingShotId, { topic: nextTopic, memo: nextMemo });
+        closeEditModal();
+        renderFilters();
+        renderBoard();
+        showBanner("한 컷을 수정했습니다.", "info");
+      } catch (err) {
+        showBanner(err.message || "수정에 실패했습니다.", "error");
+      } finally {
+        saveEditBtn.disabled = false;
+      }
+    });
+
+    lightboxOverlay.addEventListener("click", () => {
+      lightboxOverlay.classList.remove("open");
+      lightboxOverlay.setAttribute("aria-hidden", "true");
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const file = photoInput.files[0];
+      if (!file) return;
+
+      const topic = topicSelect.value === "custom"
+        ? (customTopicInput.value.trim() || "기타")
+        : topicSelect.value;
+
+      const memo = memoInput.value.trim();
+      if (!memo) return;
+
+      submitShotBtn.disabled = true;
+      submitShotBtn.textContent = "올리는 중...";
+      try {
+        const imageData = await compressImage(file);
+        const newShot = {
+          id: crypto.randomUUID(),
+          authorId,
+          image: imageData,
+          topic,
+          memo,
+          createdAt: formatNow(),
+          favorite: false
+        };
+
+        shots = await apiCreateShot(newShot);
+        renderFilters();
+        renderBoard();
+
+        form.reset();
+        customTopicWrap.style.display = "none";
+        showBanner("새 한 컷이 등록되었습니다.", "info");
+      } catch (err) {
+        showBanner(err.message || "등록 중 오류가 발생했습니다.", "error");
+      } finally {
+        submitShotBtn.disabled = false;
+        submitShotBtn.textContent = "한 컷 올리기";
+      }
+    });
+
+    (async function init() {
+      await verifyExistingTokenOnLoad();
+      syncAdminUI();
+
+      await loadDailyNote();
+
+      try {
+        shots = await apiFetchShots();
+      } catch {
+        shots = loadLocalShots();
+        showBanner("서버 목록을 불러오지 못해 로컬 저장소 데이터를 표시합니다.", "error");
+      }
+
+      renderFilters();
+      renderBoard();
+    })();
+  </script>
+</body>
+</html>
